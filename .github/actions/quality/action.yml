@@ -48,7 +48,7 @@ runs:
     - name: Linter Check
       if: inputs.has_eslint == 'true'
       shell: bash
-      run: npx eslint . -f json > eslint-report.json || true
+      run: npx eslint . --ignore-pattern "${{ inputs.central_path }}/**" -f json > eslint-report.json || true
 
     - name: Post ESLint Comment
       if: inputs.has_eslint == 'true'
