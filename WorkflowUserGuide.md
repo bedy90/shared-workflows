@@ -9,7 +9,7 @@ Ce guide détaille l'utilisation de chaque module disponible dans la bibliothèq
 Le workflow `pr-analysis.yml` est un orchestrateur optimisé qui exécute toutes les vérifications pertinentes (Angular, ViTest, ESLint, Sécurité) en un seul job pour gagner du temps.
 
 **Avantages :**
-- Un seul `npm install` (Optimisation du temps de build).
+- Un seul `npm install` (Optimisation du temps de build), avec cache npm entre les runs.
 - Détection automatique des technologies (Angular/ViTest).
 - Orchestration intelligente des Labels (**Sync + PR Labeler**).
 - **Dual-Config** : Support des fichiers locaux `.github/labels.yml` et `.github/labeler.yml` pour surcharger les standards de l'organisation.
@@ -47,6 +47,7 @@ uses: bedy90/shared-workflows/.github/workflows/security-check.yml@dev
 secrets:
   gitleaks_license: ${{ secrets.GITLEAKS_LICENSE }}
 ```
+> ℹ️ Un avertissement `::warning::` (jaune) peut apparaître dans les logs si une version plus récente de Trivy est disponible. C'est informatif uniquement — ça ne bloque jamais le job (voir `TechnicalDetailsMaintenance.md`).
 
 ### 🎨 Linter (`linter-check.yml`)
 Exécute ESLint sur l'ensemble du projet.
@@ -141,13 +142,15 @@ with:
 ```
 
 ### 🐳 Docker (`docker-check.yml`)
-Validation Dockerfile, Docker-Compose et sécurité (Trivy).
+Validation Dockerfile (Hadolint), Docker-Compose et sécurité (Trivy).
 ```yaml
 name: "Docker Security Audit"
 uses: bedy90/shared-workflows/.github/workflows/docker-check.yml@dev
 with:
   check_docker_compose: true
 ```
+- Si aucun `Dockerfile` n'est présent à la racine, l'étape Hadolint est automatiquement ignorée (pas d'échec).
+- Si `check_docker_compose: true` mais qu'aucun `docker-compose.yml`/`.yaml` n'existe, le scan Compose est aussi ignoré.
 
 ---
 
