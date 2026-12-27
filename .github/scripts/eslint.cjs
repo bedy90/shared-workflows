@@ -1,20 +1,9 @@
-const fs = require('fs');
 const postComment = require('./github-comment-helper.cjs');
+const { readJsonReport } = postComment;
 
 module.exports = async ({ github, context, templatePath }) => {
-    const reportPath = 'eslint-report.json';
-
-    if (!fs.existsSync(reportPath)) {
-        console.log('Aucun rapport ESLint trouvé.');
-        return;
-    }
-
-    const rawReport = fs.readFileSync(reportPath, 'utf8');
-    let results;
-    try {
-        results = JSON.parse(rawReport);
-    } catch (e) {
-        console.error('Erreur de parsing du rapport ESLint:', e);
+    const results = readJsonReport('eslint-report.json');
+    if (!results) {
         return;
     }
 

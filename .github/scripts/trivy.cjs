@@ -1,14 +1,12 @@
-const fs = require('fs');
 const postComment = require('./github-comment-helper.cjs');
+const { readJsonReport } = postComment;
 
 module.exports = async ({ github, context, templatePath }) => {
-    const reportPath = 'trivy-report.json';
-    if (!fs.existsSync(reportPath)) {
-        console.log('trivy-report.json non trouvé');
+    const report = readJsonReport('trivy-report.json');
+    if (!report) {
         return;
     }
 
-    const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
     const results = report.Results || [];
     const targetsWithVulns = results.filter(r => r.Vulnerabilities && r.Vulnerabilities.length > 0);
 

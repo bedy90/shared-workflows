@@ -1,17 +1,11 @@
-const fs = require('fs');
 const postComment = require('./github-comment-helper.cjs');
+const { readJsonReport } = postComment;
 
 module.exports = async ({ github, context, templatePath }) => {
-  if (!fs.existsSync('outdated.json')) {
-    console.log('outdated.json not found');
+  const result = readJsonReport('outdated.json');
+  if (!result) {
     return;
   }
-  const outdatedRaw = fs.readFileSync('outdated.json', 'utf8');
-  if (!outdatedRaw || outdatedRaw.trim() === '') {
-    console.log('outdated.json is empty');
-    return;
-  }
-  const result = JSON.parse(outdatedRaw);
   const noOutdated = Object.keys(result).length === 0;
 
   const packageList = {

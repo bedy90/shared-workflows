@@ -1,5 +1,5 @@
-const fs = require('fs');
 const postComment = require('./github-comment-helper.cjs');
+const { readJsonReport } = postComment;
 
 function groupBySeverity(vulnerabilities) {
   const severities = {
@@ -76,16 +76,10 @@ function extractVulnerabilities(vulnerabilitiesObj) {
 }
 
 module.exports = async ({ github, context, templatePath }) => {
-  if (!fs.existsSync('audit-result.json')) {
-    console.log('audit-result.json not found');
+  const auditData = readJsonReport('audit-result.json');
+  if (!auditData) {
     return;
   }
-  const auditRaw = fs.readFileSync('audit-result.json', 'utf8');
-  if (!auditRaw || auditRaw.trim() === '') {
-    console.log('audit-result.json is empty');
-    return;
-  }
-  const auditData = JSON.parse(auditRaw);
 
   const vulnerabilitiesRaw = auditData.vulnerabilities || {};
   const noVulnerabilities = Object.keys(vulnerabilitiesRaw).length === 0;
