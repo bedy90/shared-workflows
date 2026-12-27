@@ -32,15 +32,9 @@ jobs:
           ref: dev
           token: ${{ inputs.workflow_token || github.token }}
 
-      - name: ⚙️ Check Linter Capability
+      - name: ⚙️ Detect Capabilities
         id: check_linter
-        shell: bash
-        run: |
-          if [ -f "package.json" ] && grep -q "\"eslint\":" package.json; then
-            echo "has_eslint=true" >> $GITHUB_OUTPUT
-          else
-            echo "has_eslint=false" >> $GITHUB_OUTPUT
-          fi
+        uses: ./.central-workflow/.github/actions/detect-capabilities
 
       - name: Quality Module (Lint)
         uses: ./.central-workflow/.github/actions/quality

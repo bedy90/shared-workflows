@@ -1,0 +1,31 @@
+name: "Module Vérification de Version (Action Tierce)"
+description: "Avertit (::warning::) dans l'exécution si une version plus récente existe pour une action GitHub tierce épinglée"
+
+inputs:
+  repo:
+    description: "Dépôt GitHub de l'action tierce (ex: aquasecurity/trivy-action)"
+    required: true
+  pinned_version:
+    description: "Version actuellement épinglée dans ce dépôt (ex: v0.36.0)"
+    required: true
+
+runs:
+  using: "composite"
+  steps:
+    - name: 🔍 Check for newer release
+      shell: bash
+      run: |
+        REPO="${{ inputs.repo }}"
+        PINNED="${{ inputs.pinned_version }}"
+        LATEST=$(curl -s "https://api.github.com/repos/$REPO/releases/latest" | grep -o '"tag_name": *"[^"]*"' | head -n1 | cut -d'"' -f4)
+
+        if [ -z "$LATEST" ]; then
+          echo "ℹ️ Impossible de vérifier la dernière version de $REPO (API GitHub indisponible ou rate-limit). Ignoré."
+          exit 0
+        fi
+
+        if [ "$LATEST" != "$PINNED" ]; then
+          echo "::warning::Une nouvelle version de $REPO est disponible : $LATEST (actuellement épinglée dans shared-workflows : $PINNED). Pensez à valider et mettre à jour le pin."
+        else
+          echo "✅ $REPO est déjà sur la dernière version ($PINNED)."
+        fi

@@ -24,10 +24,16 @@ La synchronisation automatique (`labeler-check.yml` ou `label-sync.yml`) utilise
 | **`area:documentation`** | README, Docs techniques, Commentaires | `SkyBlue` |
 | **`area:testing`** | Tests, Couverture de code | `Yellow` |
 | **`area:security`** | Vulnérabilités, Gitleaks, Trivy | `Red` |
+| **`area:frontend`** | UI/UX, Angular, Stylisation | `LightBlue` |
 | **`type:feature`** | Nouvelle fonctionnalité majeure | `Green` |
 | **`type:fix`** | Correction de bug ou erreur | `Red` |
 | **`type:enhancement`** | Amélioration ou ajout mineur | `Cyan` |
 | **`type:breaking-change`** | Changement cassant la compatibilité | `Maroon` |
+| **`type:refactor`** | Modification de code sans changement fonctionnel | `Pale Yellow` |
+| **`type:chore`** | Tâches de maintenance (dépendances, outils) | `Grey` |
+| **`priority:high`** | Urgent - À traiter en priorité | `Maroon` |
+| **`status:work-in-progress`** | En cours de développement | `Salmon` |
+| **`status:review-required`** | En attente de revue | `Yellow` |
 
 ---
 

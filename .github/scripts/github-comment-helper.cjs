@@ -2,10 +2,35 @@ const fs = require('fs');
 const Mustache = require('mustache');
 
 /**
+ * Lit et parse un rapport JSON produit par un outil (Trivy, ViTest, npm audit/outdated...).
+ * Retourne null (avec un message loggé) si le fichier est absent, vide ou invalide,
+ * sans jamais lever d'exception : un rapport illisible ne doit pas bloquer les étapes suivantes.
+ */
+function readJsonReport(reportPath) {
+    if (!fs.existsSync(reportPath)) {
+        console.log(`${reportPath} non trouvé`);
+        return null;
+    }
+
+    const raw = fs.readFileSync(reportPath, 'utf8');
+    if (!raw || raw.trim() === '') {
+        console.log(`${reportPath} est vide`);
+        return null;
+    }
+
+    try {
+        return JSON.parse(raw);
+    } catch (err) {
+        console.error(`Erreur de parsing JSON pour ${reportPath} :`, err.message);
+        return null;
+    }
+}
+
+/**
  * Aide à la gestion des commentaires GitHub sur les Pull Requests.
  * Permet d'éviter la duplication de code dans les scripts d'analyse.
  */
-module.exports = async ({ github, context, templatePath, data, identifier, defaultTemplatePath }) => {
+async function postComment({ github, context, templatePath, data, identifier, defaultTemplatePath }) {
     const finalTemplatePath = templatePath || defaultTemplatePath;
     
     if (!fs.existsSync(finalTemplatePath)) {
@@ -41,4 +66,7 @@ module.exports = async ({ github, context, templatePath, data, identifier, defau
         });
         console.log(`Nouveau commentaire créé (${identifier})`);
     }
-};
+}
+
+module.exports = postComment;
+module.exports.readJsonReport = readJsonReport;

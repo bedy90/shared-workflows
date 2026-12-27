@@ -32,6 +32,12 @@ jobs:
           ref: dev
           token: ${{ inputs.workflow_token || github.token }}
 
+      - name: 🔍 Check Trivy Version
+        uses: ./.central-workflow/.github/actions/check-latest-release
+        with:
+          repo: "aquasecurity/trivy-action"
+          pinned_version: "v0.36.0"
+
       - name: Docker Module
         uses: ./.central-workflow/.github/actions/docker
         with:

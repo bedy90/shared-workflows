@@ -1,15 +1,13 @@
-const fs = require('fs');
 const path = require('path');
 const postComment = require('./github-comment-helper.cjs');
+const { readJsonReport } = postComment;
 
 module.exports = async ({ github, context, templatePath }) => {
-    const reportPath = 'vitest-report.json';
-    if (!fs.existsSync(reportPath)) {
-        console.log('vitest-report.json non trouvé');
+    const report = readJsonReport('vitest-report.json');
+    if (!report) {
         return;
     }
 
-    const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
     const { numTotalTests, numPassedTests, numFailedTests, numPendingTests, testResults } = report;
 
     const data = {

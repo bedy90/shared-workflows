@@ -8,7 +8,7 @@ inputs:
   repo_token:
     description: "GITHUB_TOKEN"
     required: false
-    default: ${{ github.token }}
+    default: ""
 
 runs:
   using: "composite"
@@ -33,4 +33,4 @@ runs:
       with:
         configuration-path: ".github/labeler-final.yml"
         sync-labels: true
-        repo-token: ${{ inputs.repo_token }}
+        repo-token: ${{ inputs.repo_token || github.token }}
