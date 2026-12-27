@@ -42,15 +42,9 @@ jobs:
           ref: dev
           token: ${{ inputs.workflow_token || github.token }}
 
-      - name: ⚙️ Check Capabilities
+      - name: ⚙️ Detect Capabilities
         id: check_angular
-        shell: bash
-        run: |
-          if [ -f "package.json" ] && grep -q "@angular/core" package.json; then
-            echo "is_angular=true" >> $GITHUB_OUTPUT
-          else
-            echo "is_angular=false" >> $GITHUB_OUTPUT
-          fi
+        uses: ./.central-workflow/.github/actions/detect-capabilities
 
       - name: Angular Analysis
         if: steps.check_angular.outputs.is_angular == 'true'
