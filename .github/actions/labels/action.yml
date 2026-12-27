@@ -12,7 +12,7 @@ inputs:
   repo_token:
     description: "GITHUB_TOKEN"
     required: false
-    default: ${{ github.token }}
+    default: ""
 
 runs:
   using: "composite"
@@ -38,4 +38,4 @@ runs:
       with:
         config-file: ".github/labels-final.yml"
         delete-other-labels: ${{ inputs.delete_other_labels }}
-        token: ${{ inputs.repo_token }}
+        token: ${{ inputs.repo_token || github.token }}
