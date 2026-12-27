@@ -10,14 +10,26 @@ inputs:
 runs:
   using: "composite"
   steps:
+    - name: ⚙️ Check Dockerfile Presence
+      id: check_docker
+      shell: bash
+      run: |
+        if [ -f "Dockerfile" ]; then
+          echo "has_dockerfile=true" >> $GITHUB_OUTPUT
+        else
+          echo "ℹ️ Aucun Dockerfile trouvé, étapes Hadolint/Trivy (Dockerfile) ignorées."
+          echo "has_dockerfile=false" >> $GITHUB_OUTPUT
+        fi
+
     - name: 🐋 Hadolint (Dockerfile)
+      if: steps.check_docker.outputs.has_dockerfile == 'true'
       uses: hadolint/hadolint-action@v3.1.0
       with:
         dockerfile: Dockerfile
         ignore: DL3008
 
     - name: 🛡️ Trivy Security Scan (Local FS & Config)
-      uses: aquasecurity/trivy-action@master
+      uses: aquasecurity/trivy-action@v0.36.0
       with:
         scan-type: 'fs,config'
         format: 'table'
@@ -25,8 +37,8 @@ runs:
         severity: 'CRITICAL,HIGH'
 
     - name: 🛡️ Trivy Scan (Images Docker Compose)
-      if: inputs.check_docker_compose == 'true'
-      uses: aquasecurity/trivy-action@master
+      if: inputs.check_docker_compose == 'true' && hashFiles('docker-compose.yml', 'docker-compose.yaml') != ''
+      uses: aquasecurity/trivy-action@v0.36.0
       with:
         scan-type: 'config'
         hide-progress: false
