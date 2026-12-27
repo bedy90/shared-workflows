@@ -49,11 +49,25 @@ jobs:
         with:
           node-version: "22.x"
 
+      - name: Cache npm packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
+
       - name: Install dependencies
         run: npm ci --legacy-peer-deps || npm install --legacy-peer-deps
 
       - name: Install mustache
         run: npm install mustache --legacy-peer-deps
+
+      - name: 🔍 Check Trivy Version
+        uses: ./.central-workflow/.github/actions/check-latest-release
+        with:
+          repo: "aquasecurity/trivy-action"
+          pinned_version: "v0.36.0"
 
       - name: Security Module
         uses: ./.central-workflow/.github/actions/security
@@ -62,25 +76,9 @@ jobs:
           workflow_token: ${{ inputs.workflow_token || github.token }}
           gitleaks_license: ${{ secrets.gitleaks_license }}
 
-      - name: Check Capabilities
+      - name: ⚙️ Detect Capabilities
         id: check_caps
-        shell: bash
-        run: |
-          if [ -f "package.json" ] && grep -q "\"eslint\":" package.json; then
-            echo "has_eslint=true" >> $GITHUB_OUTPUT
-          else
-            echo "has_eslint=false" >> $GITHUB_OUTPUT
-          fi
-          if [ -f "package.json" ] && grep -q "@angular/core" package.json; then
-            echo "is_angular=true" >> $GITHUB_OUTPUT
-          else
-            echo "is_angular=false" >> $GITHUB_OUTPUT
-          fi
-          if [ -f "package.json" ] && grep -q "vitest" package.json; then
-            echo "has_vitest=true" >> $GITHUB_OUTPUT
-          else
-            echo "has_vitest=false" >> $GITHUB_OUTPUT
-          fi
+        uses: ./.central-workflow/.github/actions/detect-capabilities
 
       - name: Quality Module
         uses: ./.central-workflow/.github/actions/quality
