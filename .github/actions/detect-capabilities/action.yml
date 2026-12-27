@@ -1,0 +1,36 @@
+name: "Module Détection de Capacités"
+description: "Détecte les technologies présentes dans le dépôt consommateur (Angular, ESLint, ViTest) via package.json"
+
+outputs:
+  has_eslint:
+    description: "true si eslint est déclaré dans package.json"
+    value: ${{ steps.detect.outputs.has_eslint }}
+  is_angular:
+    description: "true si @angular/core est déclaré dans package.json"
+    value: ${{ steps.detect.outputs.is_angular }}
+  has_vitest:
+    description: "true si vitest est déclaré dans package.json"
+    value: ${{ steps.detect.outputs.has_vitest }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: ⚙️ Detect Capabilities
+      id: detect
+      shell: bash
+      run: |
+        if [ -f "package.json" ] && grep -q "\"eslint\":" package.json; then
+          echo "has_eslint=true" >> $GITHUB_OUTPUT
+        else
+          echo "has_eslint=false" >> $GITHUB_OUTPUT
+        fi
+        if [ -f "package.json" ] && grep -q "@angular/core" package.json; then
+          echo "is_angular=true" >> $GITHUB_OUTPUT
+        else
+          echo "is_angular=false" >> $GITHUB_OUTPUT
+        fi
+        if [ -f "package.json" ] && grep -q "vitest" package.json; then
+          echo "has_vitest=true" >> $GITHUB_OUTPUT
+        else
+          echo "has_vitest=false" >> $GITHUB_OUTPUT
+        fi
