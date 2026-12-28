@@ -22,15 +22,13 @@ on:
       gitleaks_license:
         description: "Licence Gitleaks"
         required: false
-      NPM_TOKEN:
-        description: "Token avec accès en lecture à GitHub Packages ; requis seulement si npm_registry_scope est renseigné"
-        required: false
   workflow_dispatch:
 
 permissions:
   contents: read
   pull-requests: write
   checks: write
+  packages: read
 
 jobs:
   security-analysis:
@@ -69,7 +67,7 @@ jobs:
         if: inputs.npm_registry_scope != ''
         run: |
           echo "${{ inputs.npm_registry_scope }}:registry=https://npm.pkg.github.com/" >> ~/.npmrc
-          echo "//npm.pkg.github.com/:_authToken=${{ secrets.NPM_TOKEN || github.token }}" >> ~/.npmrc
+          echo "//npm.pkg.github.com/:_authToken=${{ inputs.workflow_token || github.token }}" >> ~/.npmrc
 
       - name: Install dependencies
         run: npm ci --legacy-peer-deps || npm install --legacy-peer-deps
